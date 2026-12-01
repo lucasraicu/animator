@@ -1,0 +1,407 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+.icon-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* ── Stroke Timeline: the timeline panel under the canvas (stroke_score.mjs) ── */
+
+.stroke-score {
+  align-self: stretch;
+  border-top: 1px solid #3a3a5e;
+  background: #141426;
+  font: 13px ui-monospace, monospace;
+}
+.stroke-score summary { padding: 9px 16px; cursor: pointer; color: #e8d8b0; }
+.score-content {
+  max-height: 32vh;
+  overflow: auto;
+  padding: 4px 18px 14px;
+  color: #cfe3ff;
+  font-variant-numeric: tabular-nums;
+}
+.score-hint { color: #6a7a8a; font-size: 11px; margin-bottom: 8px; }
+.score-pages { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 10px; }
+.score-pages button { font: inherit; padding: 2px 6px; cursor: pointer; }
+.score-pages button:disabled { opacity: 0.45; cursor: default; }
+
+/* The axis, tracks, and playhead share one width, so times line up. */
+.score-timeline { position: relative; --label-width: 190px; }
+.score-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  margin-left: var(--label-width);
+  border-bottom: 1px solid #656583;
+  background: repeating-linear-gradient(90deg, transparent 0 9.9%, #2a2a46 9.9% 10%);
+  cursor: ew-resize;
+  user-select: none;
+  touch-action: none;
+}
+.score-axis:focus-visible { outline: 1px solid #8a8aca; outline-offset: 2px; }
+.score-now { color: #ffffff; }
+.score-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #ffffff;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.score-tracks { list-style: none; }
+.score-track {
+  display: grid;
+  grid-template-columns: var(--label-width) 1fr;
+  align-items: center;
+  margin-top: 2px;
+  padding: 3px 0;
+  border-radius: 3px;
+  cursor: pointer;
+  color: #9aaac8;
+}
+.score-track:hover, .score-track.highlighted { background: #20203a; color: #e8f0ff; }
+.score-track.now { color: #ffffff; }
+.score-track.pinned { box-shadow: inset 3px 0 0 #f4d35e; }
+.score-track:focus-visible { outline: 1px solid #8a8aca; }
+.score-label {
+  padding-left: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.score-rail { position: relative; height: 5px; background: #30304a; }
+.score-bar, .score-instant { position: absolute; height: 100%; background: #89ddff; }
+.score-bar { min-width: 1px; border-radius: 3px; }
+.score-instant { width: 7px; height: 7px; top: -1px; background: #ffcb6b; transform: translateX(-50%) rotate(45deg); }
+
+
+/* ── Right column: control panel above the animation ────────────────────── */
+
+.anim-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.anim-col > .canvas-area { flex: 1; min-height: 0; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 10px 16px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.control { display: flex; align-items: center; gap: 8px; }
+.control-group { display: flex; align-items: center; gap: 10px 14px; }
+
+/* On a narrow screen, give both the editor and animation the full width. */
+@media (max-width: 640px) {
+  .app { flex-direction: column; }
+  .code-col {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: 32%;
+    border-right: 0;
+    border-bottom: 1px solid #3a3a5e;
+  }
+  .anim-col { min-height: 0; }
+  .control-group { flex-wrap: wrap; }
+  .score-content { max-height: 24vh; }
+  .score-timeline { --label-width: min(42%, 190px); }
+}
+.control-label {
+  color: #b8a888;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.control-value {
+  min-width: 3.2em;
+  color: #e8d8b0;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.slider { width: 120px; accent-color: #8a8aca; }
+.drawing-select {
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  padding: 4px 6px;
+  font: inherit;
+}
+
+/* The current code's error, overlaid on the bottom of the empty canvas. */
+.error-box {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-height: 40%;
+  overflow: auto;
+  padding: 10px 14px;
+  background: rgba(60, 14, 22, 0.92);
+  border: 1px solid #c0394b;
+  border-radius: 6px;
+  color: #ffd6dc;
+}
+.error-title {
+  color: #ff8a9a;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+.error-message {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* A small "i" next to a control; its explanation (data-tip) appears below it on
+   hover or keyboard focus. */
+.info {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid #8a8aca;
+  border-radius: 50%;
+  color: #b8b8e8;
+  font: italic 600 10px Georgia, serif;
+  cursor: help;
+}
+.info:hover, .info:focus-visible { background: #3a3a5e; color: #fff; outline: none; }
+.info::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -10px;
+  z-index: 20;
+  width: 260px;
+  padding: 8px 10px;
+  border: 1px solid #4a4a8a;
+  border-radius: 6px;
+  background: #0f0f1e;
+  color: #e8e0c8;
+  font: 12px/1.4 system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.info:hover::after, .info:focus-visible::after { opacity: 1; visibility: visible; }
+
+/* ── Keep the control panel on one row whenever it can fit ────────────────
+   When the right column is at least 700px wide, the controls stay on one row
+   and the sliders (and the drawing menu, if needed) shrink to fit instead of
+   wrapping. Narrower columns still wrap onto two rows. */
+.anim-col { container-type: inline-size; container-name: anim; }
+.controls > *,
+.control-group > *,
+.control > * { min-width: 0; }
+.slider { flex: 0 1 120px; min-width: 56px; }
+.drawing-select { min-width: 90px; max-width: 220px; text-overflow: ellipsis; }
+/* The drawing's name stays readable: the sliders shrink instead. */
+.drawing-control, .drawing-control > *, .drawing-select { flex-shrink: 0; }
+@container anim (min-width: 700px) {
+  .controls { flex-wrap: nowrap; gap: 10px 16px; }
+  .control-group { flex-wrap: nowrap; }
+}
+/* Text and buttons keep their size; only sliders and the menu shrink. */
+.control-label, .control-value, .info, .icon-btn { flex-shrink: 0; }
